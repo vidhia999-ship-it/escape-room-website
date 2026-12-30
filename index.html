@@ -12,9 +12,9 @@
 
 :root {
   --red:#ff243f;
-  --ice:#8bd9ef;
+  --ice:#ff4055;
   --dark:#08070c;
-  --cream:#f5e8e4;
+  --cream:#ffb3bd;
 }
 
 
@@ -634,6 +634,23 @@ h1 span {
   .answer-row { flex-direction:column; }
   .end-card { padding:20px; }
 }
+
+/* RED-ONLY CONTROL ROOM OVERRIDES */
+:root{--red:#ff1838;--ice:#ff4055;--cream:#ffb3bd;--dark:#100006}
+body{color:#ff9aaa;background:#100006}
+body:before{background:radial-gradient(ellipse at 70% 35%,#570013,transparent 65%),linear-gradient(135deg,#100006,#26000b,#080003)}
+body:after{background-image:radial-gradient(1px 1px at 20px 30px,#7b0018 99%,transparent),radial-gradient(2px 2px at 120px 90px,#ff1838 99%,transparent)}
+.admin-panel,.panel,.card,.challenge-card,.room-card{background-color:#190008!important;border-color:#8e001c!important;color:#ff9aaa!important}
+.admin-panel input,.admin-panel textarea,.admin-panel select,.question-editor input,.question-editor textarea{background:#24000b!important;color:#ff9aaa!important;border:1px solid #a90027!important}
+button{color:#ff9aaa!important;border-color:#b0002a!important}
+button.primary{background:#b0002a!important;color:#ffd0d6!important}
+.question-editor{display:grid;gap:14px;margin:12px 0}
+.question-edit-card{border:1px solid #a90027;background:#200009;padding:14px;border-radius:8px}
+.question-edit-card h4{color:#ff4055;margin:0 0 10px}
+.question-edit-card label{display:grid;gap:5px;margin:9px 0;color:#ff7f91;font-size:13px}
+.question-edit-card input,.question-edit-card textarea{width:100%;padding:9px;border-radius:5px;font:inherit}
+.question-edit-card textarea{min-height:72px;resize:vertical}
+#questionSaveStatus{color:#ff4055}
 </style>
 </head>
 
@@ -662,9 +679,10 @@ h1 span {
 
 <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true"><section class="admin-panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>// HAWKINS ADMIN CONTROL ROOM</h2><button class="small-btn" id="adminCloseBtn">CLOSE ✕</button></div>
-<p class="admin-note">Browser-only demo: registrations and settings are saved in this browser. True 50-person access across devices requires a shared backend and server-side admin authentication.</p>
+<p class="admin-note">Shared Hawkins control room. Question and meeting-link changes are published to every visitor after saving.</p>
 <div class="admin-grid"><label class="admin-field">Meeting URL shown after Room 5 escape<input id="meetingUrlInput" type="url" placeholder="https://meet.google.com/..." /></label><label class="admin-field">New admin passcode<input id="adminPasswordInput" type="password" placeholder="Enter a new passcode" /></label></div>
 <div class="admin-actions"><button class="primary" id="saveAdminSettingsBtn">SAVE SETTINGS</button><button class="small-btn" id="refreshAdminBtn">REFRESH PARTICIPANTS</button><button class="small-btn" id="resetParticipantsBtn">RESET PARTICIPANT LIST</button></div>
+<h3 class="challenge-title">QUESTION MANAGER <span id="questionSaveStatus">SHARED</span></h3><p class="admin-note">Edit the question, answer, hint, and success message for each challenge. Separate accepted answers with | (for example: 12|12 m/s).</p><div id="questionEditor" class="question-editor"></div><div class="admin-actions"><button class="primary" id="saveQuestionsBtn">PUBLISH QUESTIONS FOR EVERYONE</button></div>
 <h3 class="challenge-title">PARTICIPANTS <span id="adminCapacity">0 / 50</span></h3><div class="admin-list" id="adminParticipantList">No participants registered yet.</div>
 </section></div>
 <main>
@@ -929,7 +947,7 @@ h1 span {
 // ========================================
 
 
-const rooms = [
+let rooms = [
 
 
 {
@@ -1122,17 +1140,21 @@ const rooms = [
 
 
 
-// LOCAL ADMIN + PARTICIPANT REGISTRY (browser-local demonstration only)
-const MAX_PARTICIPANTS=50, PARTICIPANTS_KEY="orbitalAcademyParticipantsV1", SETTINGS_KEY="orbitalAcademySettingsV1", DEFAULT_ADMIN_PASSWORD="hawkins1983";
+// SHARED ADMIN + QUESTION DATA (Netlify Function + Netlify Blobs)
+const MAX_PARTICIPANTS=50, PARTICIPANTS_KEY="orbitalAcademyParticipantsV1";
+let sharedSettings={meetingUrl:""}, adminPasswordSession="";
+async function apiRequest(path,options={}){const response=await fetch("/.netlify/functions/room-data"+path,options);let data={};try{data=await response.json();}catch(e){}if(!response.ok)throw new Error(data.error||"Server request failed");return data;}
 function getParticipants(){try{return JSON.parse(localStorage.getItem(PARTICIPANTS_KEY)||"[]");}catch(e){return [];}}
 function saveParticipants(list){localStorage.setItem(PARTICIPANTS_KEY,JSON.stringify(list));}
-function getAdminSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");}catch(e){return {};}}
 function registerParticipant(team){const list=getParticipants();if(list.some(p=>p.team.toLowerCase()===team.toLowerCase()))return {ok:true};if(list.length>=MAX_PARTICIPANTS)return {ok:false};list.push({team,joinedAt:new Date().toLocaleString(),status:"Registered"});saveParticipants(list);return {ok:true};}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderAdminParticipants(){const list=getParticipants();$("adminCapacity").textContent=list.length+" / "+MAX_PARTICIPANTS;$("adminParticipantList").innerHTML=list.length?list.map((p,i)=>(i+1)+". "+escapeHtml(p.team)+" — "+escapeHtml(p.status)+" <small>("+escapeHtml(p.joinedAt)+")</small>").join("<br>"):"No participants registered yet.";}
-function openAdmin(){const settings=getAdminSettings(),entered=prompt("ADMIN PASSCODE");if(entered===null)return;if(entered!==(settings.password||DEFAULT_ADMIN_PASSWORD)){alert("ACCESS DENIED");return;}$("meetingUrlInput").value=settings.meetingUrl||"";$("adminPasswordInput").value="";renderAdminParticipants();$("adminOverlay").classList.add("show");}
-function saveAdminSettings(){const url=$("meetingUrlInput").value.trim();if(url&&!/^https:\/\//i.test(url)){alert("Please enter a valid https:// meeting URL.");return;}const settings=getAdminSettings();settings.meetingUrl=url;const pass=$("adminPasswordInput").value.trim();if(pass)settings.password=pass;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));alert("Settings saved in this browser.");}
-function showMeetingLink(){const url=getAdminSettings().meetingUrl||"",box=$("meetingLinkBox"),a=$("meetingLinkAnchor");if(url){a.href=url;a.textContent=url;}else{a.removeAttribute("href");a.textContent="The admin has not added a meeting link yet. Please contact the organiser.";}box.classList.add("show");}
+function renderQuestionEditor(){const host=$("questionEditor");host.innerHTML=rooms.map((room,ri)=>'<div class="question-edit-card"><h4>'+escapeHtml(room.name)+'</h4>'+room.challenges.map((c,ci)=>'<div><strong>'+escapeHtml(c.title)+'</strong><label>Question<textarea data-ri="'+ri+'" data-ci="'+ci+'" data-field="q">'+escapeHtml(c.q)+'</textarea></label><label>Accepted answers (separate with |)<input data-ri="'+ri+'" data-ci="'+ci+'" data-field="answers" value="'+escapeHtml(c.answers.join(" | "))+'"></label><label>Hint<textarea data-ri="'+ri+'" data-ci="'+ci+'" data-field="hint">'+escapeHtml(c.hint)+'</textarea></label><label>Success message<textarea data-ri="'+ri+'" data-ci="'+ci+'" data-field="success">'+escapeHtml(c.success)+'</textarea></label></div>').join('')+'</div>').join('');}
+async function loadSharedData(){try{const data=await apiRequest("");if(Array.isArray(data.rooms)&&data.rooms.length===5)rooms=data.rooms;if(data.settings)sharedSettings=data.settings;}catch(e){console.warn("Shared questions unavailable; using built-in questions.",e.message);}}
+async function openAdmin(){const entered=prompt("ADMIN PASSCODE");if(entered===null)return;try{await apiRequest("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"verify",password:entered})});adminPasswordSession=entered;$("meetingUrlInput").value=sharedSettings.meetingUrl||"";$("adminPasswordInput").value="";renderAdminParticipants();renderQuestionEditor();$("adminOverlay").classList.add("show");}catch(e){alert("ACCESS DENIED: "+e.message);}}
+async function saveAdminSettings(){const url=$("meetingUrlInput").value.trim();if(url&&!/^https:\/\//i.test(url)){alert("Please enter a valid https:// meeting URL.");return;}try{const data=await apiRequest("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"saveSettings",password:adminPasswordSession,settings:{meetingUrl:url}})});sharedSettings=data.settings||{meetingUrl:url};const pass=$("adminPasswordInput").value.trim();if(pass){await apiRequest("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"changePassword",password:adminPasswordSession,newPassword:pass})});adminPasswordSession=pass;}$("adminPasswordInput").value="";alert("Shared settings saved for everyone.");}catch(e){alert("Could not save settings: "+e.message);}}
+async function saveQuestions(){const updated=JSON.parse(JSON.stringify(rooms));document.querySelectorAll("#questionEditor [data-field]").forEach(el=>{const r=Number(el.dataset.ri),c=Number(el.dataset.ci),f=el.dataset.field;if(f==="answers")updated[r].challenges[c].answers=el.value.split("|").map(x=>x.trim()).filter(Boolean);else updated[r].challenges[c][f]=el.value;});if(updated.some(r=>r.challenges.some(c=>!c.q.trim()||!c.answers.length||!c.hint.trim()))){alert("Every challenge needs a question, at least one accepted answer, and a hint.");return;}try{await apiRequest("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"saveQuestions",password:adminPasswordSession,rooms:updated})});rooms=updated;$("questionSaveStatus").textContent="PUBLISHED";alert("Questions published. All visitors will receive the updated questions when they load or refresh the game.");}catch(e){alert("Could not publish questions: "+e.message);}}
+function showMeetingLink(){const url=sharedSettings.meetingUrl||"",box=$("meetingLinkBox"),a=$("meetingLinkAnchor");if(url){a.href=url;a.textContent=url;}else{a.removeAttribute("href");a.textContent="The admin has not added a meeting link yet. Please contact the organiser.";}box.classList.add("show");}
 
 // ========================================
 // GAME VARIABLES
@@ -1852,6 +1874,7 @@ function playAgain() {
 
 
 $("adminOpenBtn").addEventListener("click",openAdmin);
+$("saveQuestionsBtn").addEventListener("click",saveQuestions);
 $("adminCloseBtn").addEventListener("click",()=>$("adminOverlay").classList.remove("show"));
 $("saveAdminSettingsBtn").addEventListener("click",saveAdminSettings);
 $("refreshAdminBtn").addEventListener("click",renderAdminParticipants);
@@ -1899,3 +1922,5 @@ $("soundToggle").addEventListener("click",() => {
 
 </body>
 </html>
+// Load the latest shared questions and meeting link from Netlify on every visit.
+loadSharedData();
