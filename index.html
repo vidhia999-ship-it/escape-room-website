@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stranger Things - Physics Escape Room</title>
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+
+:root {
+  --red:#ff243f;
+  --ice:#8bd9ef;
+  --dark:#08070c;
+  --cream:#f5e8e4;
+}
+
+
+* { box-sizing:border-box; }
+
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:#08070c;
+  color:var(--cream);
+  font-family:'Oswald',sans-serif;
+  overflow-x:hidden;
+}
+
+
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(ellipse at 70% 35%,#40101c,transparent 65%),
+    linear-gradient(135deg,#08070c,#160610,#050308);
+}
+
+
+body:after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.2;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px,#fff 99%,transparent),
+    radial-gradient(2px 2px at 120px 90px,#ff4258 99%,transparent);
+  background-size:200px 180px;
+  animation:ash 25s linear infinite;
+}
+
+
+@keyframes ash {
+  to { background-position:200px 180px; }
+}
+
+
+#lightning {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  pointer-events:none;
+  animation:flash 11s infinite;
+}
+
+
+@keyframes flash {
+  0%,94%,96%,100% { background:transparent; }
+  94.5% { background:rgba(220,230,255,.13); }
+  95% { background:rgba(255,30,50,.13); }
+}
+
+
+.wrap {
+  width:min(1400px,94%);
+  margin:auto;
+  padding:15px 0 50px;
+}
+
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:18px;
+  border-bottom:1px solid #713045;
+  background:rgba(5,5,12,.6);
+}
+
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:19px;
+  letter-spacing:.2em;
+  color:#fff;
+  text-shadow:0 0 12px var(--red);
+}
+
+
+.atom {
+  font-size:32px;
+  color:var(--red);
+}
+
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+
+.timer {
+  font:28px 'Share Tech Mono',monospace;
+  color:var(--ice);
+  border:1px solid var(--ice);
+  padding:8px 14px;
+  min-width:105px;
+  text-align:center;
+}
+
+
+.timer.danger {
+  color:#ff354e;
+  border-color:#ff354e;
+  animation:pulse .6s infinite alternate;
+}
+
+
+@keyframes pulse {
+  to { text-shadow:0 0 18px red; }
+}
+
+
+button {
+  cursor:pointer;
+  font-family:'Oswald',sans-serif;
+}
+
+
+.sound-btn,.small-btn {
+  background:#100711;
+  border:1px solid #9d344a;
+  color:white;
+  padding:10px;
+}
+
+
+main { padding-top:20px; }
+
+
+.screen { display:none; }
+
+
+.screen.active {
+  display:block;
+  animation:appear .5s ease;
+}
+
+
+@keyframes appear {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+
+.hero-grid {
+  display:grid;
+  grid-template-columns:1.5fr .6fr;
+  gap:35px;
+  align-items:center;
+  min-height:75vh;
+}
+
+
+.hero {
+  min-height:600px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:35px;
+  border-bottom:2px solid var(--red);
+  background:
+    linear-gradient(0deg,rgba(4,3,9,.95),transparent),
+    radial-gradient(ellipse at 70% 35%,#50101f,#0a050c 70%);
+}
+
+
+.kicker {
+  color:#ff7180;
+  font:12px 'Share Tech Mono',monospace;
+  letter-spacing:.25em;
+}
+
+
+h1 {
+  font:clamp(42px,7vw,90px)/.98 'Special Elite',serif;
+  color:#ffe8e5;
+  text-shadow:0 0 15px var(--red);
+  margin:20px 0;
+}
+
+
+h1 span {
+  display:block;
+  color:var(--red);
+}
+
+
+.mission {
+  font:clamp(18px,2vw,27px) 'Share Tech Mono',monospace;
+  letter-spacing:.25em;
+  color:var(--ice);
+  margin:12px 0;
+}
+
+
+.intro {
+  max-width:650px;
+  font:18px/1.8 'Special Elite',serif;
+}
+
+
+.start-row {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+
+.name-input,.answer-input {
+  background:#08050c;
+  border:1px solid #9d344a;
+  color:white;
+  padding:14px;
+  font:16px 'Share Tech Mono',monospace;
+  outline:none;
+}
+
+
+.name-input { width:min(270px,100%); }
+
+
+.primary {
+  background:linear-gradient(#fa344c,#8c001b);
+  border:1px solid #ff9ba5;
+  color:white;
+  padding:14px 24px;
+  font-size:16px;
+  letter-spacing:.15em;
+  transition:.2s;
+}
+
+
+.primary:hover {
+  transform:translateY(-2px);
+  box-shadow:0 0 25px var(--red);
+}
+
+
+.side-panel {
+  padding:24px;
+  background:rgba(7,7,13,.8);
+  border-top:3px solid var(--ice);
+  border-bottom:1px solid #426b7a;
+}
+
+
+.side-panel h2 {
+  color:var(--ice);
+  font:14px 'Share Tech Mono',monospace;
+  letter-spacing:.2em;
+}
+
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+
+.stat {
+  text-align:center;
+  padding:12px 4px;
+  border-bottom:1px solid #555;
+}
+
+
+.stat strong {
+  display:block;
+  font:25px 'Share Tech Mono',monospace;
+}
+
+
+.stat span {
+  font-size:10px;
+  color:#cdaab3;
+}
+
+
+.rule {
+  font:12px/1.7 'Share Tech Mono',monospace;
+  color:#e6cbd0;
+  margin:20px 0;
+}
+
+
+.room-list {
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+
+
+.room-list li {
+  padding:12px 5px;
+  border-bottom:1px solid #ffffff20;
+  font-size:13px;
+  letter-spacing:.07em;
+}
+
+
+.room-no {
+  color:var(--ice);
+  margin-right:8px;
+}
+
+
+.game-layout {
+  display:grid;
+  grid-template-columns:250px 1fr;
+  gap:35px;
+  align-items:start;
+  padding:25px 0;
+}
+
+
+.game-side {
+  position:sticky;
+  top:15px;
+}
+
+
+.game-side .side-panel {
+  border-left:2px solid var(--red);
+  border-top:0;
+}
+
+
+.game-side .room-list li.active {
+  color:var(--ice);
+  border-color:var(--ice);
+}
+
+
+.game-side .room-list li.done {
+  color:#9dffca;
+}
+
+
+.game-card {
+  min-height:600px;
+  padding:35px;
+  border-left:1px solid #426b7a;
+  background:linear-gradient(135deg,rgba(30,5,17,.35),transparent);
+}
+
+
+.room-scene {
+  height:90px;
+  margin-bottom:15px;
+  background:
+    radial-gradient(ellipse at 60% 50%,#601426,transparent 70%),
+    linear-gradient(90deg,#08070c,#260813,#08070c);
+  border-bottom:1px solid #ff4058;
+}
+
+
+.eyebrow,.challenge-label {
+  font:12px 'Share Tech Mono',monospace;
+  color:var(--ice);
+  letter-spacing:.2em;
+}
+
+
+.room-title {
+  font:clamp(34px,5vw,60px) 'Special Elite',serif;
+  margin:12px 0;
+}
+
+
+.story {
+  max-width:750px;
+  font:15px/1.8 'Special Elite',serif;
+  color:#e4cbd1;
+}
+
+
+.progress-meta {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:25px;
+  font:11px 'Share Tech Mono',monospace;
+}
+
+
+.progress {
+  height:4px;
+  margin:10px 0 25px;
+  background:#ffffff25;
+}
+
+
+.progress span {
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--ice),var(--red));
+  transition:width .3s;
+}
+
+
+.challenge-label {
+  margin-top:25px;
+}
+
+
+.challenge-title {
+  font-size:clamp(24px,3vw,40px);
+  margin:12px 0;
+}
+
+
+.question {
+  font:17px/1.8 'Special Elite',serif;
+  max-width:850px;
+  margin:18px 0;
+}
+
+
+.data-line {
+  font:12px/1.8 'Share Tech Mono',monospace;
+  color:#ffabb6;
+  margin:12px 0;
+}
+
+
+.answer-row {
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+  max-width:650px;
+}
+
+
+.answer-input {
+  flex:1;
+  min-width:0;
+}
+
+
+.choice-row {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+
+.choice {
+  padding:15px;
+  text-align:left;
+  color:white;
+  background:#100711;
+  border:1px solid #784052;
+  font-size:15px;
+}
+
+
+.choice:hover {
+  background:#450d22;
+  border-color:var(--ice);
+}
+
+
+.feedback {
+  min-height:28px;
+  font:13px 'Share Tech Mono',monospace;
+}
+
+
+.feedback.good { color:#9dffca; }
+.feedback.bad { color:#ff8292; }
+
+
+.actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+
+.hint-btn {
+  background:#160811;
+  border:1px solid #a45a6d;
+  color:#ffd7de;
+  padding:12px 17px;
+}
+
+
+.hint-box {
+  display:none;
+  margin-top:15px;
+  padding:12px;
+  border-left:2px solid var(--red);
+  font:14px/1.7 'Special Elite',serif;
+}
+
+
+.hint-box.show { display:block; }
+
+
+.mini-progress {
+  margin-top:20px;
+  font:12px/1.8 'Share Tech Mono',monospace;
+}
+
+
+.center-screen {
+  min-height:70vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+
+.end-card {
+  width:100%;
+  max-width:750px;
+  padding:40px;
+  background:rgba(10,4,13,.85);
+  border:1px solid var(--red);
+}
+
+
+.end-title {
+  font:clamp(35px,7vw,70px) 'Special Elite',serif;
+  color:var(--red);
+  text-shadow:0 0 20px var(--red);
+  margin:20px 0;
+}
+
+
+.end-stats {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:25px 0;
+}
+
+
+.end-stat {
+  border:1px solid #713045;
+  padding:12px 18px;
+  min-width:110px;
+}
+
+
+.end-stat strong {
+  display:block;
+  font:25px 'Share Tech Mono',monospace;
+}
+
+
+.end-stat span {
+  font:10px 'Share Tech Mono',monospace;
+  color:#cdaab3;
+}
+
+
+
+.admin-overlay{display:none;position:fixed;inset:0;z-index:30;background:#050308ed;overflow:auto;padding:24px}.admin-overlay.show{display:block}
+.admin-panel{max-width:900px;margin:25px auto;padding:25px;background:#100711;border:1px solid var(--ice)}.admin-panel h2{color:var(--ice);font:22px 'Share Tech Mono',monospace}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.admin-field{display:flex;flex-direction:column;gap:7px;margin:12px 0;color:#f5dce2;font:13px 'Share Tech Mono',monospace}
+.admin-field input{width:100%;background:#08050c;border:1px solid #9d344a;color:white;padding:12px;font:14px 'Share Tech Mono',monospace}.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.admin-list{max-height:260px;overflow:auto;border:1px solid #784052;padding:10px;margin-top:12px;font:13px/1.8 'Share Tech Mono',monospace}.admin-note{color:#ffd27d;font:12px/1.7 'Share Tech Mono',monospace}
+.meeting-link{display:none;margin:20px auto;padding:18px;border:1px solid var(--ice);background:#07131a;max-width:600px}.meeting-link.show{display:block}.meeting-link a{color:var(--ice);word-break:break-all}
+@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-overlay{padding:8px}.admin-panel{padding:16px}}
+
+@media(max-width:850px) {
+  .hero-grid,.game-layout {
+    grid-template-columns:1fr;
+  }
+
+
+  .hero { min-height:520px; }
+
+
+  .game-side {
+    position:static;
+    order:2;
+  }
+
+
+  .game-card {
+    padding:20px 5px;
+    order:1;
+  }
+}
+
+
+@media(max-width:550px) {
+  .brand { font-size:12px; }
+  .atom { font-size:24px; }
+  .timer { font-size:19px; }
+  .hero { padding:20px; }
+  .choice-row { grid-template-columns:1fr; }
+  .answer-row { flex-direction:column; }
+  .end-card { padding:20px; }
+}
+</style>
+</head>
+
+
+<body>
+<div id="lightning"></div>
+
+
+<div class="wrap">
+
+
+<header>
+  <div class="brand">
+    <span class="atom">⚛</span>
+    <span>ORBITAL ACADEMY</span>
+  </div>
+
+
+  <div class="header-right">
+    <button class="sound-btn" id="soundToggle">♫ SOUND: OFF</button>
+    <button class="small-btn" id="adminOpenBtn" type="button" aria-label="Open admin controls">ADMIN</button>
+    <div class="timer" id="timer">25:00</div>
+  </div>
+</header>
+
+
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true"><section class="admin-panel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>// HAWKINS ADMIN CONTROL ROOM</h2><button class="small-btn" id="adminCloseBtn">CLOSE ✕</button></div>
+<p class="admin-note">Browser-only demo: registrations and settings are saved in this browser. True 50-person access across devices requires a shared backend and server-side admin authentication.</p>
+<div class="admin-grid"><label class="admin-field">Meeting URL shown after Room 5 escape<input id="meetingUrlInput" type="url" placeholder="https://meet.google.com/..." /></label><label class="admin-field">New admin passcode<input id="adminPasswordInput" type="password" placeholder="Enter a new passcode" /></label></div>
+<div class="admin-actions"><button class="primary" id="saveAdminSettingsBtn">SAVE SETTINGS</button><button class="small-btn" id="refreshAdminBtn">REFRESH PARTICIPANTS</button><button class="small-btn" id="resetParticipantsBtn">RESET PARTICIPANT LIST</button></div>
+<h3 class="challenge-title">PARTICIPANTS <span id="adminCapacity">0 / 50</span></h3><div class="admin-list" id="adminParticipantList">No participants registered yet.</div>
+</section></div>
+<main>
+
+
+<!-- HOME SCREEN -->
+<section class="screen active" id="homeScreen">
+
+
+  <div class="hero-grid">
+
+
+    <div class="hero">
+      <div class="kicker">
+        HAWKINS, INDIANA · CLASSIFIED INCIDENT 1983
+      </div>
+
+
+      <h1>
+        STRANGER THINGS
+        <span>PHYSICS ESCAPE ROOM</span>
+      </h1>
+
+
+      <div class="mission">MISSION: BREAKOUT</div>
+
+
+      <p class="intro">
+        Five rooms. One mission. Solve the physics challenges
+        and escape from the Upside Down. The gate is unstable.
+        Hawkins is counting on you.
+      </p>
+
+
+      <div class="start-row">
+        <input class="name-input" id="teamName"
+          maxlength="28" placeholder="ENTER TEAM NAME">
+
+
+        <button class="primary" id="startBtn">
+          START GAME
+        </button>
+      </div>
+
+
+      <p class="kicker">WARNING: THE OTHER SIDE IS LISTENING.</p>
+    </div>
+
+
+    <aside class="side-panel">
+      <h2>// GAME OVERVIEW</h2>
+
+
+      <div class="stats">
+        <div class="stat"><strong>5</strong><span>Rooms</span></div>
+        <div class="stat"><strong>25</strong><span>Minutes</span></div>
+        <div class="stat"><strong>10</strong><span>Challenges</span></div>
+      </div>
+
+
+      <p class="rule">
+        USE HINTS WISELY · EACH HINT COSTS 1 MINUTE.
+        Complete both challenges to unlock the next chamber.
+      </p>
+
+
+      <ul class="room-list">
+        <li>01 · MECHANICS — HAWKINS LAB</li>
+        <li>02 · ELECTROMAGNETISM — THE GATE</li>
+        <li>03 · OPTICS — MIRROR DIMENSION</li>
+        <li>04 · QUANTUM — UPSIDE DOWN</li>
+        <li>05 · THERMODYNAMICS — VECNA'S WORLD</li>
+      </ul>
+    </aside>
+
+
+  </div>
+</section>
+
+
+
+
+<!-- GAME SCREEN -->
+<section class="screen" id="gameScreen">
+
+
+  <div class="game-layout">
+
+
+    <aside class="game-side">
+      <div class="side-panel">
+        <h2>// HAWKINS ACCESS LOG</h2>
+
+
+        <div class="rule" id="teamLabel">TEAM: UNKNOWN</div>
+
+
+        <ul class="room-list" id="roomTracker"></ul>
+
+
+        <div class="mini-progress" id="scorePanel">
+          SCORE: 000<br>
+          HINTS USED: 00<br>
+          CHAMBERS CLEARED: 00 / 05
+        </div>
+      </div>
+    </aside>
+
+
+    <article class="game-card">
+
+
+      <div class="room-scene" id="roomScene"></div>
+
+
+      <div class="eyebrow" id="roomEyebrow"></div>
+
+
+      <h2 class="room-title" id="roomTitle"></h2>
+
+
+      <p class="story" id="roomStory"></p>
+
+
+      <div class="progress-meta">
+        <span id="progressText">MISSION PROGRESS · 0 / 10</span>
+        <span id="challengeCount">CHALLENGE 1 OF 10</span>
+      </div>
+
+
+      <div class="progress">
+        <span id="progressBar"></span>
+      </div>
+
+
+      <div class="challenge-label" id="challengeKind"></div>
+
+
+      <h3 class="challenge-title" id="challengeTitle"></h3>
+
+
+      <div class="question" id="questionText"></div>
+
+
+      <div class="data-line" id="dataLine"></div>
+
+
+      <div id="answerArea"></div>
+
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+
+      <div class="actions">
+        <button class="hint-btn" id="hintBtn">
+          ◉ REVEAL HINT · −1 MIN
+        </button>
+
+
+        <button class="small-btn" id="continueBtn" style="display:none">
+          ENTER NEXT CHAMBER →
+        </button>
+      </div>
+
+
+      <div class="hint-box" id="hintBox"></div>
+
+
+    </article>
+
+
+  </div>
+</section>
+
+
+
+
+<!-- WIN SCREEN -->
+<section class="screen center-screen" id="winScreen">
+  <div class="end-card">
+
+
+    <div class="kicker">SIGNAL RESTORED · HAWKINS SAFE</div>
+
+
+    <div class="end-title">
+      YOU ESCAPED THE UPSIDE DOWN!
+    </div>
+
+
+    <div class="mission">MISSION ACCOMPLISHED</div>
+
+
+    <p class="intro">
+      The gate collapses behind you. The red storm fades.
+      For now, Hawkins is safe.
+    </p>
+
+
+    <div class="end-stats" id="winStats"></div>
+
+
+    <div class="meeting-link" id="meetingLinkBox"><div class="kicker">HAWKINS TEAM BRIEFING</div><p>Join the organiser's meeting:</p><a id="meetingLinkAnchor" target="_blank" rel="noopener noreferrer">Meeting link will appear here</a></div>
+
+
+    <button class="primary" id="playAgainWin">
+      PLAY AGAIN
+    </button>
+
+
+  </div>
+</section>
+
+
+
+
+<!-- LOSE SCREEN -->
+<section class="screen center-screen" id="loseScreen">
+  <div class="end-card">
+
+
+    <div class="kicker">HAWKINS EMERGENCY BROADCAST</div>
+
+
+    <div class="end-title">TIME'S UP!</div>
+
+
+    <div class="mission">
+      THE UPSIDE DOWN HAS CLAIMED YOU.
+    </div>
+
+
+    <p class="intro">
+      The gate has sealed. Your signal is fading into
+      the other dimension.
+    </p>
+
+
+    <div class="end-stats" id="loseStats"></div>
+
+
+    <button class="primary" id="playAgainLose">
+      RESTART GAME
+    </button>
+
+
+  </div>
+</section>
+
+
+</main>
+</div>
+
+
+
+
+<script>
+
+
+// ========================================
+// PHYSICS ESCAPE ROOM - GAME DATA
+// ========================================
+
+
+const rooms = [
+
+
+{
+  name:"HAWKINS LAB",
+  sub:"CHAMBER 01 / HAWKINS LABORATORY",
+  story:"Emergency power returns to the laboratory. A loaded transport cart is trapped on the test track. Solve the motion problem and unlock the scientist's locker.",
+
+
+  challenges:[
+
+
+    {
+      kind:"MECHANICS // FIELD TEST",
+      title:"The runaway transport cart",
+      q:"An 800 kg transport cart is already moving at 3.0 m/s. A constant net force of 1,600 N acts in the direction of motion for 5.0 seconds. Ignore friction. What is the cart's final speed?",
+      data:"MASS 800 kg / INITIAL SPEED 3.0 m/s / NET FORCE 1,600 N / TIME 5.0 s",
+      type:"number",
+      answers:["13","13m/s","13 m/s"],
+      hint:"First calculate acceleration using F = ma. Then use final velocity = initial velocity + acceleration × time.",
+      success:"13 m/s. The cart activates the laboratory release switch."
+    },
+
+
+    {
+      kind:"HAWKINS // LOCKER ENIGMA",
+      title:"The scientist's three-digit code",
+      q:"MOVIE RIDDLE 1 — BACK TO THE FUTURE: A time-travel car accelerates uniformly from rest at 4 m/s² for 5 seconds. What speed does it reach? Enter the numerical answer in m/s. Inspired by the film's time-travel science.",
+      data:"UNIFORM ACCELERATION / u = 0 m/s / a = 4 m/s² / t = 5 s",
+      type:"text",
+      answers:["20","20m/s","20 m/s"],
+      hint:"Use v = u + at. The car starts from rest, so u = 0.",
+      success:"20 m/s. The flux-capacitor diagnostic accepts the kinematics result."
+    }
+
+
+  ]
+},
+
+
+{
+  name:"THE GATE",
+  sub:"CHAMBER 02 / ELECTROMAGNETIC BREACH",
+  story:"The keycard activates copper coils around the breach. The gate's power network has been rewired into a parallel circuit. Stabilise the current and decode the magnetic sequence.",
+
+
+  challenges:[
+
+
+    {
+      kind:"ELECTROMAGNETISM // CIRCUIT TEST",
+      title:"The overloaded gate circuit",
+      q:"Two resistors, 6 Ω and 3 Ω, are connected in parallel across a 12 V supply. What is the total current drawn from the supply? Give your answer in amperes.",
+      data:"SUPPLY 12 V / RESISTORS 6 Ω AND 3 Ω / PARALLEL CONNECTION",
+      type:"number",
+      answers:["6","6a","6 A","6 amps","6 amperes"],
+      hint:"Calculate the current through each resistor using I = V/R. Add the two branch currents.",
+      success:"6 A. The coil bank reaches its operating current."
+    },
+
+
+    {
+      kind:"GATE // MAGNETIC SEQUENCE",
+      title:"The four-switch magnetic lock",
+      q:"MOVIE RIDDLE 2 — INTERSTELLAR: On a fictional planet, 1 hour on the surface corresponds to 7 years for observers far away. If an explorer spends 3 hours there, how many years pass for the distant observers? Enter the number of years. Inspired by gravitational time dilation.",
+      data:"TIME DILATION RATIO: 1 hour : 7 years / LOCAL TIME: 3 hours",
+      type:"text",
+      answers:["21","21 years"],
+      hint:"Multiply local elapsed time by the time-dilation ratio: 3 × 7.",
+      success:"21 years. The relativistic clock synchronises with mission control."
+    }
+
+
+  ]
+},
+
+
+{
+  name:"MIRROR DIMENSION",
+  sub:"CHAMBER 03 / THE REFLECTION HALL",
+  story:"A beam crosses a corridor of mirrored panels. The lens assembly is misaligned. Restore the image and read the inscription as the mirror intends.",
+
+
+  challenges:[
+
+
+    {
+      kind:"OPTICS // LENS CALIBRATION",
+      title:"The lens behind the mirror",
+      q:"A convex lens has focal length 20 cm. An object is placed 30 cm from the lens. Using the thin-lens formula for a real object, calculate the image distance.",
+      data:"FOCAL LENGTH 20 cm / OBJECT DISTANCE 30 cm",
+      type:"number",
+      answers:["60","60cm","60 cm","60 centimetres"],
+      hint:"Use 1/f = 1/v - 1/u with Cartesian sign convention, or use the real-object form 1/f = 1/v + 1/u.",
+      success:"60 cm. The real image forms on the opposite side."
+    },
+
+
+    {
+      kind:"MIRROR // REVERSED TRANSMISSION",
+      title:"The reversed inscription",
+      q:"A message is written on the inside of a transparent panel. The mirror feed shows the sequence NOITCERID. Read the letters in reverse order to recover the instruction.",
+      data:"MIRROR FEED: NOITCERID",
+      type:"text",
+      answers:["DIRECTION"],
+      hint:"Reverse the order of the letters, starting from the right.",
+      success:"DIRECTION. The projector turns towards the Upside Down passage."
+    }
+
+
+  ]
+},
+
+
+{
+  name:"THE UPSIDE DOWN",
+  sub:"CHAMBER 04 / QUANTUM ANOMALY",
+  story:"Ash drifts upward through a forest that should not exist. A detector records photons from the rift. The final scientific lock requires the energy of one photon and the name of a quantum phenomenon.",
+
+
+  challenges:[
+
+
+    {
+      kind:"QUANTUM PHYSICS // PHOTON ANALYSIS",
+      title:"Energy of the red-rift photon",
+      q:"A photon emitted by the rift has wavelength 400 nm. Given hc = 1240 eV·nm, calculate its energy in eV to 2 significant figures.",
+      data:"WAVELENGTH 400 nm / hc = 1240 eV·nm",
+      type:"number",
+      answers:["3.1","3.10","3.1ev","3.10ev","3.1 eV","3.10 eV"],
+      hint:"Photon energy is E = hc/λ. Divide 1240 by 400.",
+      success:"3.1 eV. The detector identifies the energy signature."
+    },
+
+
+    {
+      kind:"UPSIDE DOWN // QUANTUM RIDDLE",
+      title:"The linked particles",
+      q:"Two particles are produced in a single event. Even after they are separated, measurements of their properties remain correlated in a way that cannot be explained by treating them as independent objects. Name this quantum phenomenon.",
+      data:"PAIRED ORIGIN / LARGE SEPARATION / CORRELATED MEASUREMENTS",
+      type:"text",
+      answers:["ENTANGLEMENT","QUANTUM ENTANGLEMENT"],
+      hint:"The phenomenon is often described as 'spooky action at a distance'.",
+      success:"ENTANGLEMENT confirmed. A final coordinate appears."
+    }
+
+
+  ]
+},
+
+
+{
+  name:"VECNA'S WORLD",
+  sub:"CHAMBER 05 / THERMODYNAMIC CORE",
+  story:"The grandfather clock hangs above a reactor wrapped in black vines. Two final challenges guard the exit mechanism. Calculate the reactor's useful energy and unlock the gate.",
+
+
+  challenges:[
+
+
+    {
+      kind:"THERMODYNAMICS // ENERGY RIDDLE",
+      title:"The reactor's missing energy",
+      q:"A heat engine absorbs 2,400 J from a hot reservoir and rejects 1,500 J to a cold reservoir. Calculate its efficiency as a percentage.",
+      data:"ENERGY SUPPLIED 2,400 J / ENERGY LOST 1,500 J",
+      type:"number",
+      answers:["37.5","37.5%","37.5 percent"],
+      hint:"Subtract the energy lost from the energy supplied. Divide the useful energy by the supplied energy and multiply by 100.",
+      success:"37.5%. The reactor reaches stable operating conditions."
+    },
+
+
+    {
+      kind:"FINAL GATE // EXIT CODE",
+      title:"The four marks of the exit gate",
+      q:"A 2 kg object is released from rest and falls freely for 3 seconds. Take g = 9.8 m/s² and neglect air resistance. Calculate its final speed in m/s to 1 decimal place.",
+      data:"MASS 2 kg / INITIAL VELOCITY 0 m/s / g = 9.8 m/s² / TIME 3 s",
+      type:"text",
+      answers:["29.4","29.4m/s","29.4 m/s"],
+      hint:"Use v = u + gt. Since the object starts from rest, v = 9.8 × 3.",
+      success:"29.4 m/s accepted. THE EXIT GATE IS OPEN!"
+    }
+
+
+  ]
+}
+
+
+];
+
+
+
+
+// LOCAL ADMIN + PARTICIPANT REGISTRY (browser-local demonstration only)
+const MAX_PARTICIPANTS=50, PARTICIPANTS_KEY="orbitalAcademyParticipantsV1", SETTINGS_KEY="orbitalAcademySettingsV1", DEFAULT_ADMIN_PASSWORD="hawkins1983";
+function getParticipants(){try{return JSON.parse(localStorage.getItem(PARTICIPANTS_KEY)||"[]");}catch(e){return [];}}
+function saveParticipants(list){localStorage.setItem(PARTICIPANTS_KEY,JSON.stringify(list));}
+function getAdminSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");}catch(e){return {};}}
+function registerParticipant(team){const list=getParticipants();if(list.some(p=>p.team.toLowerCase()===team.toLowerCase()))return {ok:true};if(list.length>=MAX_PARTICIPANTS)return {ok:false};list.push({team,joinedAt:new Date().toLocaleString(),status:"Registered"});saveParticipants(list);return {ok:true};}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderAdminParticipants(){const list=getParticipants();$("adminCapacity").textContent=list.length+" / "+MAX_PARTICIPANTS;$("adminParticipantList").innerHTML=list.length?list.map((p,i)=>(i+1)+". "+escapeHtml(p.team)+" — "+escapeHtml(p.status)+" <small>("+escapeHtml(p.joinedAt)+")</small>").join("<br>"):"No participants registered yet.";}
+function openAdmin(){const settings=getAdminSettings(),entered=prompt("ADMIN PASSCODE");if(entered===null)return;if(entered!==(settings.password||DEFAULT_ADMIN_PASSWORD)){alert("ACCESS DENIED");return;}$("meetingUrlInput").value=settings.meetingUrl||"";$("adminPasswordInput").value="";renderAdminParticipants();$("adminOverlay").classList.add("show");}
+function saveAdminSettings(){const url=$("meetingUrlInput").value.trim();if(url&&!/^https:\/\//i.test(url)){alert("Please enter a valid https:// meeting URL.");return;}const settings=getAdminSettings();settings.meetingUrl=url;const pass=$("adminPasswordInput").value.trim();if(pass)settings.password=pass;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));alert("Settings saved in this browser.");}
+function showMeetingLink(){const url=getAdminSettings().meetingUrl||"",box=$("meetingLinkBox"),a=$("meetingLinkAnchor");if(url){a.href=url;a.textContent=url;}else{a.removeAttribute("href");a.textContent="The admin has not added a meeting link yet. Please contact the organiser.";}box.classList.add("show");}
+
+// ========================================
+// GAME VARIABLES
+// ========================================
+
+
+const $ = id => document.getElementById(id);
+
+
+let state = {
+  team:"",
+  started:false,
+  deadline:0,
+  remaining:1500,
+  room:0,
+  challenge:0,
+  completed:0,
+  score:0,
+  hints:0,
+  hintUsed:{},
+  finished:false
+};
+
+
+let timerInterval = null;
+let soundOn = false;
+let audioCtx = null;
+
+
+
+
+// ========================================
+// SCREEN MANAGEMENT
+// ========================================
+
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => {
+    s.classList.remove("active");
+  });
+
+
+  $(id).classList.add("active");
+}
+
+
+
+
+// ========================================
+// TIMER
+// ========================================
+
+
+function formatTime(seconds) {
+  seconds = Math.max(0,Math.ceil(seconds));
+
+
+  let minutes = Math.floor(seconds/60);
+  let secs = seconds%60;
+
+
+  return String(minutes).padStart(2,"0") + ":" +
+         String(secs).padStart(2,"0");
+}
+
+
+function updateTimer() {
+  if(!state.started || state.finished) return;
+
+
+  state.remaining = Math.max(
+    0,
+    Math.ceil((state.deadline-Date.now())/1000)
+  );
+
+
+  $("timer").textContent = formatTime(state.remaining);
+
+
+  $("timer").classList.toggle(
+    "danger",
+    state.remaining <= 120
+  );
+
+
+  if(state.remaining <= 0) {
+    endGame(false);
+  }
+}
+
+
+
+
+// ========================================
+// START GAME
+// ========================================
+
+
+function startGame() {
+
+
+  const name = $("teamName").value.trim();
+
+
+  if(!name) {
+    $("teamName").focus();
+    $("teamName").placeholder = "ENTER TEAM NAME FIRST";
+    return;
+  }
+  const registration = registerParticipant(name);
+  if(!registration.ok) { alert("The 50-member limit has been reached."); return; }
+
+
+  state = {
+    team:name,
+    started:true,
+    deadline:Date.now()+1500000,
+    remaining:1500,
+    room:0,
+    challenge:0,
+    completed:0,
+    score:0,
+    hints:0,
+    hintUsed:{},
+    finished:false
+  };
+
+
+  $("timer").textContent = "25:00";
+
+
+  $("teamLabel").textContent = "TEAM: " + name.toUpperCase();
+
+
+  renderTracker();
+
+
+  showScreen("gameScreen");
+
+
+  renderChallenge();
+
+
+  clearInterval(timerInterval);
+
+
+  timerInterval = setInterval(updateTimer,250);
+
+
+  if(soundOn) playTone(220,.3);
+}
+
+
+
+
+// ========================================
+// ROOM TRACKER
+// ========================================
+
+
+function renderTracker() {
+
+
+  let list = "";
+
+
+  rooms.forEach((room,index) => {
+
+
+    let status = "";
+
+
+    if(index < state.room) status = "done";
+    if(index === state.room) status = "active";
+
+
+    list += `
+      <li class="${status}">
+        <span class="room-no">
+          ${String(index+1).padStart(2,"0")}
+        </span>
+        ${room.name}
+      </li>
+    `;
+
+
+  });
+
+
+  $("roomTracker").innerHTML = list;
+
+
+  $("scorePanel").innerHTML = `
+    SCORE: ${String(state.score).padStart(3,"0")}<br>
+    HINTS USED: ${String(state.hints).padStart(2,"0")}<br>
+    CHAMBERS CLEARED: ${Math.floor(state.completed/2)} / 05
+  `;
+}
+
+
+
+
+// ========================================
+// DISPLAY CURRENT CHALLENGE
+// ========================================
+
+
+function currentChallenge() {
+  return rooms[state.room].challenges[state.challenge];
+}
+
+
+function renderChallenge() {
+
+
+  const room = rooms[state.room];
+  const challenge = currentChallenge();
+
+
+  $("roomEyebrow").textContent = room.sub;
+  $("roomTitle").textContent = room.name;
+  $("roomStory").textContent = room.story;
+
+
+  $("progressText").textContent =
+    `MISSION PROGRESS · ${state.completed} / 10`;
+
+
+  $("challengeCount").textContent =
+    `CHALLENGE ${state.completed+1} OF 10`;
+
+
+  $("progressBar").style.width =
+    (state.completed/10*100)+"%";
+
+
+  $("challengeKind").textContent = challenge.kind;
+  $("challengeTitle").textContent = challenge.title;
+  $("questionText").textContent = challenge.q;
+  $("dataLine").textContent = challenge.data || "";
+
+
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+
+
+  $("hintBox").classList.remove("show");
+  $("hintBox").textContent = "";
+
+
+  $("continueBtn").style.display = "none";
+
+
+  const hintKey = state.room+"-"+state.challenge;
+
+
+  $("hintBtn").disabled = !!state.hintUsed[hintKey];
+
+
+  $("hintBtn").textContent =
+    $("hintBtn").disabled
+    ? "✓ HINT USED"
+    : "◉ REVEAL HINT · −1 MIN";
+
+
+  const area = $("answerArea");
+
+
+  area.innerHTML = "";
+
+
+  if(challenge.type === "choice") {
+
+
+    const grid = document.createElement("div");
+    grid.className = "choice-row";
+
+
+    challenge.options.forEach(option => {
+
+
+      const button = document.createElement("button");
+
+
+      button.className = "choice";
+      button.textContent = option;
+
+
+      button.addEventListener("click",() => {
+        checkAnswer(option);
+      });
+
+
+      grid.appendChild(button);
+
+
+    });
+
+
+    area.appendChild(grid);
+
+
+  } else {
+
+
+    const row = document.createElement("div");
+    row.className = "answer-row";
+
+
+    const input = document.createElement("input");
+
+
+    input.className = "answer-input";
+    input.id = "answerInput";
+    input.placeholder = "ENTER YOUR ANSWER";
+    input.autocomplete = "off";
+
+
+    input.addEventListener("keydown",event => {
+      if(event.key === "Enter") {
+        checkAnswer(input.value);
+      }
+    });
+
+
+    const button = document.createElement("button");
+
+
+    button.className = "primary";
+    button.textContent = "SUBMIT";
+
+
+    button.addEventListener("click",() => {
+      checkAnswer(input.value);
+    });
+
+
+    row.append(input,button);
+
+
+    area.appendChild(row);
+  }
+
+
+  renderTracker();
+}
+
+
+
+
+// ========================================
+// ANSWER CHECKING
+// ========================================
+
+
+function normalize(value) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g,"");
+}
+
+
+function checkAnswer(value) {
+
+
+  if(state.finished) return;
+
+
+  const challenge = currentChallenge();
+
+
+  const answer = normalize(value);
+
+
+  const correct = challenge.answers.some(item => {
+    return normalize(item) === answer;
+  });
+
+
+  if(correct) {
+
+
+    state.completed++;
+    state.score += 100;
+
+
+    $("feedback").textContent = "✓ " + challenge.success;
+    $("feedback").className = "feedback good";
+
+
+    $("answerArea")
+      .querySelectorAll("button,input")
+      .forEach(element => {
+        element.disabled = true;
+      });
+
+
+    $("hintBtn").disabled = true;
+
+
+    $("continueBtn").style.display = "inline-block";
+
+
+    $("continueBtn").textContent =
+      state.completed === 10
+      ? "OPEN THE EXIT GATE →"
+      : "ENTER NEXT CHAMBER →";
+
+
+    $("progressText").textContent =
+      `MISSION PROGRESS · ${state.completed} / 10`;
+
+
+    $("challengeCount").textContent =
+      `CHALLENGE ${state.completed} OF 10 COMPLETE`;
+
+
+    $("progressBar").style.width =
+      (state.completed/10*100)+"%";
+
+
+    renderTracker();
+
+
+    playTone(550,.2);
+
+
+  } else {
+
+
+    $("feedback").textContent =
+      "✕ ACCESS DENIED. Recheck the evidence and try again.";
+
+
+    $("feedback").className = "feedback bad";
+
+
+    const input = $("answerInput");
+
+
+    if(input) {
+      input.focus();
+      input.select();
+    }
+
+
+    playTone(100,.25);
+  }
+}
+
+
+
+
+// ========================================
+// NEXT CHALLENGE / ROOM
+// ========================================
+
+
+function advance() {
+
+
+  if(state.completed >= 10) {
+    endGame(true);
+    return;
+  }
+
+
+  if(state.challenge === 0) {
+    state.challenge = 1;
+  } else {
+    state.challenge = 0;
+    state.room++;
+  }
+
+
+  renderChallenge();
+}
+
+
+
+
+// ========================================
+// HINT SYSTEM
+// ========================================
+
+
+function revealHint() {
+
+
+  const key = state.room+"-"+state.challenge;
+
+
+  if(state.hintUsed[key]) return;
+
+
+  const challenge = currentChallenge();
+
+
+  state.hintUsed[key] = true;
+  state.hints++;
+
+
+  state.deadline -= 60000;
+
+
+  state.remaining = Math.max(
+    0,
+    Math.ceil((state.deadline-Date.now())/1000)
+  );
+
+
+  $("timer").textContent = formatTime(state.remaining);
+
+
+  $("hintBox").textContent = challenge.hint;
+  $("hintBox").classList.add("show");
+
+
+  $("hintBtn").disabled = true;
+  $("hintBtn").textContent = "✓ HINT USED · −1:00";
+
+
+  if(state.remaining <= 0) {
+    endGame(false);
+  }
+}
+
+
+
+
+// ========================================
+// GAME END
+// ========================================
+
+
+function endGame(win) {
+
+
+  if(state.finished) return;
+
+
+  state.finished = true;
+
+
+  clearInterval(timerInterval);
+
+
+  state.remaining = Math.max(
+    0,
+    Math.ceil((state.deadline-Date.now())/1000)
+  );
+
+
+  $("timer").textContent = formatTime(state.remaining);
+
+
+  $("timer").classList.remove("danger");
+
+
+  const stats = `
+    <div class="end-stat">
+      <strong>${state.score}</strong>
+      <span>FINAL SCORE</span>
+    </div>
+
+
+    <div class="end-stat">
+      <strong>${formatTime(state.remaining)}</strong>
+      <span>TIME LEFT</span>
+    </div>
+
+
+    <div class="end-stat">
+      <strong>${state.hints}</strong>
+      <span>HINTS USED</span>
+    </div>
+
+
+    <div class="end-stat">
+      <strong>${state.completed}/10</strong>
+      <span>CHALLENGES</span>
+    </div>
+  `;
+
+
+  if(win) {
+
+
+    $("winStats").innerHTML = stats;
+
+
+    showMeetingLink();
+    showScreen("winScreen");
+
+
+    playTone(660,.3);
+
+
+    setTimeout(() => playTone(880,.3),250);
+
+
+  } else {
+
+
+    $("loseStats").innerHTML = stats;
+
+
+    showScreen("loseScreen");
+
+
+    playTone(100,.5);
+  }
+}
+
+
+
+
+// ========================================
+// SOUND EFFECTS
+// ========================================
+
+
+function playTone(frequency,duration) {
+
+
+  if(!soundOn) return;
+
+
+  try {
+
+
+    if(!audioCtx) {
+      audioCtx = new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+    }
+
+
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+
+    gain.gain.setValueAtTime(.08,audioCtx.currentTime);
+
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioCtx.currentTime+duration
+    );
+
+
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+
+
+    oscillator.start();
+
+
+    oscillator.stop(audioCtx.currentTime+duration);
+
+
+  } catch(error) {
+    console.log("Audio unavailable");
+  }
+}
+
+
+
+
+// ========================================
+// RESTART GAME
+// ========================================
+
+
+function playAgain() {
+
+
+  clearInterval(timerInterval);
+
+
+  state = {
+    team:"",
+    started:false,
+    deadline:0,
+    remaining:1500,
+    room:0,
+    challenge:0,
+    completed:0,
+    score:0,
+    hints:0,
+    hintUsed:{},
+    finished:false
+  };
+
+
+  $("timer").textContent = "25:00";
+  $("timer").classList.remove("danger");
+
+
+  $("teamName").value = "";
+
+
+  showScreen("homeScreen");
+}
+
+
+
+
+// ========================================
+// BUTTON EVENT LISTENERS
+// ========================================
+
+
+$("adminOpenBtn").addEventListener("click",openAdmin);
+$("adminCloseBtn").addEventListener("click",()=>$("adminOverlay").classList.remove("show"));
+$("saveAdminSettingsBtn").addEventListener("click",saveAdminSettings);
+$("refreshAdminBtn").addEventListener("click",renderAdminParticipants);
+$("resetParticipantsBtn").addEventListener("click",()=>{if(confirm("Delete participant list saved in this browser?")){saveParticipants([]);renderAdminParticipants();}});
+$("startBtn").addEventListener("click",startGame);
+
+
+$("teamName").addEventListener("keydown",event => {
+  if(event.key === "Enter") startGame();
+});
+
+
+$("hintBtn").addEventListener("click",revealHint);
+
+
+$("continueBtn").addEventListener("click",advance);
+
+
+$("playAgainWin").addEventListener("click",playAgain);
+
+
+$("playAgainLose").addEventListener("click",playAgain);
+
+
+$("soundToggle").addEventListener("click",() => {
+
+
+  soundOn = !soundOn;
+
+
+  $("soundToggle").textContent =
+    soundOn ? "♫ SOUND: ON" : "♫ SOUND: OFF";
+
+
+  if(soundOn) {
+    playTone(220,.3);
+  }
+
+
+});
+
+
+</script>
+
+
+</body>
+</html>
